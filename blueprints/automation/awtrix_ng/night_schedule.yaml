@@ -1,0 +1,43 @@
+blueprint:
+  name: AWTRIX NG – Night mode schedule
+  description: Toggle one clock's Night mode at set times and reconcile it at Home Assistant startup.
+  domain: automation
+  input:
+    night_switch:
+      name: AWTRIX night mode switch
+      selector:
+        entity:
+          filter:
+            - integration: awtrix_ng
+              domain: switch
+    start:
+      name: Night starts
+      default: "22:00:00"
+      selector:
+        time: {}
+    end:
+      name: Night ends
+      default: "07:00:00"
+      selector:
+        time: {}
+mode: restart
+triggers:
+  - trigger: time
+    at: !input start
+  - trigger: time
+    at: !input end
+  - trigger: homeassistant
+    event: start
+actions:
+  - if:
+      - condition: time
+        after: !input start
+        before: !input end
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: !input night_switch
+    else:
+      - action: switch.turn_off
+        target:
+          entity_id: !input night_switch

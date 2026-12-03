@@ -1,0 +1,409 @@
+{
+  "config": {
+    "flow_title": "AWTRIX NG ({name})",
+    "step": {
+      "user": {
+        "title": "AWTRIX NG",
+        "description": "IP-Adresse oder Hostname deiner AWTRIX-NG-Uhr.",
+        "data": {
+          "host": "IP-Adresse oder Hostname",
+          "username": "Web-Benutzername (optional)",
+          "password": "Web-Passwort (optional)"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Gefundene AWTRIX NG einrichten",
+        "data": {
+          "host": "Adresse",
+          "username": "Web-Benutzername",
+          "password": "Web-Passwort"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "description": "Lasse das Passwort bei unverändertem Benutzernamen leer, um es zu behalten. Leere den Benutzernamen, um den Web-Login zu entfernen.",
+        "data": {
+          "host": "Adresse",
+          "username": "Web-Benutzername",
+          "password": "Web-Passwort"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Web-Login aktualisieren",
+        "data": {
+          "host": "Adresse",
+          "username": "Web-Benutzername",
+          "password": "Web-Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen. Prüfe, ob die Uhr erreichbar ist.",
+      "invalid_auth": "Die Uhr hat den Web-Login abgelehnt.",
+      "invalid_connection": "Gib einen Hostnamen oder eine IP-Adresse ein, optional mit Port.",
+      "different_device": "Unter dieser Adresse antwortet eine andere Uhr.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Diese Uhr ist bereits eingerichtet."
+    }
+  },
+  "entity": {
+    "camera": {
+      "screen": {
+        "name": "Display-Vorschau"
+      }
+    },
+    "button": {
+      "next_app": {
+        "name": "Nächste App"
+      },
+      "previous_app": {
+        "name": "Vorherige App"
+      },
+      "show_time": {
+        "name": "Uhrzeit anzeigen"
+      },
+      "dismiss_notification": {
+        "name": "Benachrichtigung schließen"
+      },
+      "replay_notification": {
+        "name": "Letzte Meldung wiederholen"
+      },
+      "reboot": {
+        "name": "Neustart"
+      }
+    },
+    "switch": {
+      "night_mode": {
+        "name": "Nachtmodus"
+      },
+      "app_rotation": {
+        "name": "App-Rotation"
+      }
+    },
+    "light": {
+      "clock_color": {
+        "name": "Uhrzeitfarbe"
+      },
+      "indicator_1": {
+        "name": "Indikator 1 (rechts oben)"
+      },
+      "indicator_2": {
+        "name": "Indikator 2 (rechts mittig)"
+      },
+      "indicator_3": {
+        "name": "Indikator 3 (rechts unten)"
+      },
+      "mood_light": {
+        "name": "Stimmungslicht"
+      }
+    },
+    "number": {
+      "brightness": {
+        "name": "Helligkeit"
+      },
+      "volume": {
+        "name": "Lautstärke"
+      }
+    },
+    "select": {
+      "brightness_mode": {
+        "name": "Helligkeitsmodus",
+        "state": {
+          "Automatic": "Automatisch",
+          "Manual": "Manuell"
+        }
+      },
+      "clock_style": {
+        "name": "Uhrstil",
+        "state": {
+          "Time only": "Nur Uhrzeit",
+          "Calendar box": "Kalenderkästchen",
+          "Calendar box, top bar": "Kalenderkästchen mit Leiste oben",
+          "Rounded calendar box": "Rundes Kalenderkästchen",
+          "Rounded calendar box, top bar": "Rundes Kalenderkästchen mit Leiste oben",
+          "Large clock": "Große Uhr",
+          "Binary clock": "Binäruhr"
+        }
+      },
+      "active_app": {
+        "name": "Aktive App"
+      },
+      "overlay": {
+        "name": "Wetter-Overlay",
+        "state": {
+          "Off": "Aus",
+          "drizzle": "Nieselregen",
+          "frost": "Frost",
+          "rain": "Regen",
+          "snow": "Schnee",
+          "storm": "Sturm",
+          "thunder": "Gewitter"
+        }
+      },
+      "transition_effect": {
+        "name": "Übergangseffekt"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatur"
+      },
+      "humidity": {
+        "name": "Luftfeuchtigkeit"
+      },
+      "air_pressure": {
+        "name": "Luftdruck"
+      },
+      "battery": {
+        "name": "Akku"
+      },
+      "battery_voltage": {
+        "name": "Akkuspannung"
+      },
+      "light_level": {
+        "name": "Lichtwert"
+      },
+      "light_sensor_raw": {
+        "name": "Rohwert des Lichtsensors"
+      },
+      "wifi_signal": {
+        "name": "WLAN-Signalstärke"
+      },
+      "uptime": {
+        "name": "Laufzeit"
+      },
+      "free_ram": {
+        "name": "Freier RAM"
+      },
+      "minimum_free_ram": {
+        "name": "Minimaler freier RAM"
+      },
+      "largest_free_ram_block": {
+        "name": "Größter freier RAM-Block"
+      },
+      "mqtt_command_count": {
+        "name": "MQTT-Befehle seit Start"
+      },
+      "reset_reason": {
+        "name": "Neustartgrund"
+      },
+      "mac_address": {
+        "name": "MAC-Adresse"
+      },
+      "frame_rate": {
+        "name": "Bildrate"
+      },
+      "current_app": {
+        "name": "Aktuelle App"
+      },
+      "version": {
+        "name": "Version"
+      },
+      "ip_address": {
+        "name": "IP-Adresse"
+      },
+      "hostname": {
+        "name": "Hostname"
+      },
+      "last_notification": {
+        "name": "Letzte Benachrichtigung"
+      }
+    },
+    "binary_sensor": {
+      "physical_button_left": {
+        "name": "Taste links"
+      },
+      "physical_button_select": {
+        "name": "Taste Mitte"
+      },
+      "physical_button_right": {
+        "name": "Taste rechts"
+      }
+    }
+  },
+  "selector": {
+    "night_color_mode": {
+      "options": {
+        "keep": "Keine Farbänderung",
+        "global": "Globale Textfarbe (auch für die Uhrzeit)",
+        "clock": "Nur Uhrzeitfarbe"
+      }
+    },
+    "night_toggle": {
+      "options": {
+        "keep": "Unverändert",
+        "on": "An",
+        "off": "Aus"
+      }
+    },
+    "night_brightness": {
+      "options": {
+        "keep": "Unverändert",
+        "automatic": "Automatisch",
+        "manual": "Manuell"
+      }
+    },
+    "night_clock_style": {
+      "options": {
+        "keep": "Unverändert",
+        "0": "Nur Uhrzeit",
+        "1": "Kalenderkästchen",
+        "2": "Kalenderkästchen mit Leiste oben",
+        "3": "Rundes Kalenderkästchen",
+        "4": "Rundes Kalenderkästchen mit Leiste oben",
+        "5": "Große Uhr",
+        "6": "Binäruhr"
+      }
+    },
+    "quiet_mode": {
+      "options": {
+        "off": "Aus",
+        "silent": "Ohne Ton",
+        "hide": "Ausblenden"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AWTRIX NG – Einstellungen",
+        "menu_options": {
+          "add_app": "App hinzufügen",
+          "edit_app": "App bearbeiten",
+          "remove_app": "App löschen",
+          "night_mode": "Nachtmodus",
+          "quiet_hours": "Ruhezeiten",
+          "mqtt_buttons": "Physische Tasten (MQTT)"
+        }
+      },
+      "quiet_hours": {
+        "title": "Ruhezeiten",
+        "description": "Für Meldungen der Integration. Priorisierte Meldungen umgehen die Ruhezeiten. Start und Ende sind lokale Uhrzeiten in Home Assistant.",
+        "data": {
+          "mode": "Modus",
+          "start": "Beginn",
+          "end": "Ende"
+        }
+      },
+      "mqtt_buttons": {
+        "title": "Physische Tasten (MQTT)",
+        "description": "Erkanntes MQTT-Präfix: {detected_prefix}. Lasse die manuelle Vorgabe leer, um das erkannte Präfix zu verwenden. Uhr und Home Assistant müssen denselben MQTT-Broker nutzen.",
+        "data": {
+          "enabled": "Tasten aktivieren",
+          "prefix": "Manuelles MQTT-Präfix (optional)"
+        }
+      },
+      "night_mode": {
+        "title": "Nachtmodus",
+        "description": "Wähle, was sich beim Einschalten ändert. Eine feste Helligkeit wird nur im Modus „Manuell“ gesetzt. Bei „Globale Textfarbe“ wird die separate Uhrzeitfarbe deaktiviert. Bei „Nur Uhrzeitfarbe“ bleibt die globale Textfarbe unverändert. Beim Ausschalten werden die vorherigen Werte wiederhergestellt.",
+        "data": {
+          "brightness_mode": "Helligkeitsmodus",
+          "brightness": "Manuelle Helligkeit",
+          "rotation": "App-Rotation",
+          "show_time": "Zur Uhrzeit wechseln",
+          "clock_style": "Uhrstil",
+          "weekday_bar": "Wochentagsleiste der Uhrzeit",
+          "color_mode": "Farbe anwenden auf",
+          "color": "Farbe für den Nachtmodus",
+          "power": "Display"
+        }
+      },
+      "add_app": {
+        "title": "App hinzufügen",
+        "data": {
+          "name": "Name",
+          "text": "Text (vor dem Sensorwert)",
+          "icon": "Icon-Name auf der Uhr",
+          "sensor": "Sensor für den Text",
+          "decimals": "Nachkommastellen des Sensorwerts (optional)",
+          "duration": "Anzeigedauer in der Rotation (Sekunden, optional)",
+          "text_color": "Schriftfarbe (optional, fest)"
+        },
+        "sections": {
+          "progress": {
+            "name": "Fortschrittsbalken (optional)",
+            "description": "Zeigt einen beliebigen Zahlenwert als Balken unter dem Text. Der Wertebereich legt fest, welcher Wert leer (0 %) und welcher voll (100 %) ist, z. B. 0 bis 3000 für Watt.",
+            "data": {
+              "progress_sensor": "Sensor für den Balken",
+              "progress_min": "Wert für leer (0 %)",
+              "progress_max": "Wert für voll (100 %)"
+            }
+          },
+          "colors": {
+            "name": "Textfarbe nach Sensorwert (optional)",
+            "description": "Färbt den Text anhand eines beliebigen Zahlenwerts, z. B. Stromverbrauch. Unter der unteren Grenze gilt die erste Farbe, ab der oberen Grenze die letzte, dazwischen die mittlere. Für nur zwei Farben setze beide Grenzen gleich.",
+            "data": {
+              "color_sensor": "Sensor für die Textfarbe",
+              "color_low_threshold": "Untere Grenze",
+              "color_high_threshold": "Obere Grenze",
+              "color_low": "Farbe unter der unteren Grenze",
+              "color_mid": "Farbe zwischen den Grenzen",
+              "color_high": "Farbe ab der oberen Grenze"
+            }
+          }
+        }
+      },
+      "edit_app": {
+        "title": "App bearbeiten",
+        "data": {
+          "app": "Eigene App"
+        }
+      },
+      "edit_details": {
+        "title": "App bearbeiten",
+        "data": {
+          "name": "Name",
+          "text": "Text (vor dem Sensorwert)",
+          "icon": "Icon-Name auf der Uhr",
+          "sensor": "Sensor für den Text",
+          "decimals": "Nachkommastellen des Sensorwerts (optional)",
+          "duration": "Anzeigedauer in der Rotation (Sekunden, optional)",
+          "text_color": "Schriftfarbe (optional, fest)"
+        },
+        "sections": {
+          "progress": {
+            "name": "Fortschrittsbalken (optional)",
+            "description": "Zeigt einen beliebigen Zahlenwert als Balken unter dem Text. Der Wertebereich legt fest, welcher Wert leer (0 %) und welcher voll (100 %) ist, z. B. 0 bis 3000 für Watt.",
+            "data": {
+              "progress_sensor": "Sensor für den Balken",
+              "progress_min": "Wert für leer (0 %)",
+              "progress_max": "Wert für voll (100 %)"
+            }
+          },
+          "colors": {
+            "name": "Textfarbe nach Sensorwert (optional)",
+            "description": "Färbt den Text anhand eines beliebigen Zahlenwerts, z. B. Stromverbrauch. Unter der unteren Grenze gilt die erste Farbe, ab der oberen Grenze die letzte, dazwischen die mittlere. Für nur zwei Farben setze beide Grenzen gleich.",
+            "data": {
+              "color_sensor": "Sensor für die Textfarbe",
+              "color_low_threshold": "Untere Grenze",
+              "color_high_threshold": "Obere Grenze",
+              "color_low": "Farbe unter der unteren Grenze",
+              "color_mid": "Farbe zwischen den Grenzen",
+              "color_high": "Farbe ab der oberen Grenze"
+            }
+          }
+        }
+      },
+      "remove_app": {
+        "title": "App löschen",
+        "data": {
+          "app": "Eigene App"
+        }
+      }
+    },
+    "error": {
+      "name_required": "Gib einen Namen ein.",
+      "duplicate_name": "Eine App mit diesem Namen gibt es bereits.",
+      "content_required": "Gib mindestens einen Text, ein Icon oder einen Sensor an.",
+      "icon_too_long": "Der Icon-Name darf höchstens 64 Zeichen lang sein.",
+      "invalid_thresholds": "Die untere Grenze darf nicht größer sein als die obere.",
+      "mqtt_required": "Richte zuerst die MQTT-Integration in Home Assistant ein.",
+      "invalid_topic_prefix": "Das MQTT-Präfix darf keine Platzhalter enthalten.",
+      "night_color_required": "Wähle eine Farbe für diesen Modus.",
+      "thresholds_required": "Gib die untere und die obere Grenze an.",
+      "invalid_progress_range": "„Voll“ muss größer sein als „Leer“."
+    }
+  }
+}

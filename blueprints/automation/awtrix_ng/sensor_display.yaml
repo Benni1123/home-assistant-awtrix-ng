@@ -1,0 +1,43 @@
+blueprint:
+  name: AWTRIX NG – Sensor display
+  description: >
+    Show a saved AWTRIX app while its source sensor has a value. Create the app
+    in AWTRIX NG → Configure first, then select that app and its sensor here.
+    The integration updates the displayed value and restores the app after the clock reboots.
+  domain: automation
+  input:
+    app:
+      name: AWTRIX app
+      selector:
+        entity:
+          filter:
+            - integration: awtrix_ng
+              domain: switch
+              device_class: switch
+    source:
+      name: Source sensor
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: !input source
+    to:
+  - trigger: homeassistant
+    event: start
+variables:
+  source_entity: !input source
+actions:
+  - if:
+      - condition: template
+        value_template: "{{ has_value(source_entity) }}"
+    then:
+      - action: awtrix_ng.show_app
+        data:
+          app: !input app
+    else:
+      - action: awtrix_ng.hide_app
+        data:
+          app: !input app

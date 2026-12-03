@@ -1,0 +1,43 @@
+blueprint:
+  name: AWTRIX NG – Doorbell notification
+  description: Show a message on one AWTRIX clock when a selected doorbell trigger fires.
+  domain: automation
+  input:
+    doorbell:
+      name: Doorbell trigger
+      description: Choose the device, entity, or event that reports a ring.
+      selector:
+        trigger: {}
+    clock:
+      name: AWTRIX clock
+      selector:
+        device:
+          filter:
+            - integration: awtrix_ng
+    message:
+      name: Message
+      default: Doorbell
+      selector:
+        text: {}
+    icon:
+      name: Icon already on the clock (optional)
+      default: ""
+      selector:
+        text: {}
+    priority:
+      name: Bypass quiet hours
+      default: false
+      selector:
+        boolean: {}
+mode: restart
+triggers: !input doorbell
+variables:
+  selected_icon: !input icon
+actions:
+  - action: awtrix_ng.notify
+    data:
+      device_id: !input clock
+      text: !input message
+      icon: "{{ selected_icon }}"
+      durationMs: 8000
+      priority: !input priority

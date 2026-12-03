@@ -1,0 +1,409 @@
+{
+  "config": {
+    "flow_title": "AWTRIX NG ({name})",
+    "step": {
+      "user": {
+        "title": "AWTRIX NG",
+        "description": "IP address or hostname of your AWTRIX NG clock.",
+        "data": {
+          "host": "IP address or hostname",
+          "username": "Web username (optional)",
+          "password": "Web password (optional)"
+        }
+      },
+      "discovery_confirm": {
+        "title": "Set up discovered AWTRIX NG",
+        "data": {
+          "host": "Address",
+          "username": "Web username",
+          "password": "Web password"
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection settings",
+        "description": "Leave the password blank to keep it if the username is unchanged. Clear the username to remove the web login.",
+        "data": {
+          "host": "Address",
+          "username": "Web username",
+          "password": "Web password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Update web login",
+        "data": {
+          "host": "Address",
+          "username": "Web username",
+          "password": "Web password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Connection failed. Check the IP and make sure the clock is reachable.",
+      "invalid_auth": "The clock rejected the web login.",
+      "invalid_connection": "Enter a hostname or IP address, optionally with a port.",
+      "different_device": "A different clock responded at this address.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This clock is already configured."
+    }
+  },
+  "entity": {
+    "camera": {
+      "screen": {
+        "name": "Display preview"
+      }
+    },
+    "button": {
+      "next_app": {
+        "name": "Next app"
+      },
+      "previous_app": {
+        "name": "Previous app"
+      },
+      "show_time": {
+        "name": "Show time"
+      },
+      "dismiss_notification": {
+        "name": "Dismiss notification"
+      },
+      "replay_notification": {
+        "name": "Replay last notification"
+      },
+      "reboot": {
+        "name": "Restart"
+      }
+    },
+    "switch": {
+      "night_mode": {
+        "name": "Night mode"
+      },
+      "app_rotation": {
+        "name": "App rotation"
+      }
+    },
+    "light": {
+      "clock_color": {
+        "name": "Clock color"
+      },
+      "indicator_1": {
+        "name": "Indicator 1 (top right)"
+      },
+      "indicator_2": {
+        "name": "Indicator 2 (middle right)"
+      },
+      "indicator_3": {
+        "name": "Indicator 3 (bottom right)"
+      },
+      "mood_light": {
+        "name": "Mood light"
+      }
+    },
+    "number": {
+      "brightness": {
+        "name": "Brightness"
+      },
+      "volume": {
+        "name": "Volume"
+      }
+    },
+    "select": {
+      "brightness_mode": {
+        "name": "Brightness mode",
+        "state": {
+          "Automatic": "Automatic",
+          "Manual": "Manual"
+        }
+      },
+      "clock_style": {
+        "name": "Clock style",
+        "state": {
+          "Time only": "Time only",
+          "Calendar box": "Calendar box",
+          "Calendar box, top bar": "Calendar box, top bar",
+          "Rounded calendar box": "Rounded calendar box",
+          "Rounded calendar box, top bar": "Rounded calendar box, top bar",
+          "Large clock": "Large clock",
+          "Binary clock": "Binary clock"
+        }
+      },
+      "active_app": {
+        "name": "Active app"
+      },
+      "overlay": {
+        "name": "Weather overlay",
+        "state": {
+          "Off": "Off",
+          "drizzle": "Drizzle",
+          "frost": "Frost",
+          "rain": "Rain",
+          "snow": "Snow",
+          "storm": "Storm",
+          "thunder": "Thunder"
+        }
+      },
+      "transition_effect": {
+        "name": "Transition effect"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "air_pressure": {
+        "name": "Air pressure"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "light_level": {
+        "name": "Light level"
+      },
+      "light_sensor_raw": {
+        "name": "Raw light sensor value"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi signal strength"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "free_ram": {
+        "name": "Free RAM"
+      },
+      "minimum_free_ram": {
+        "name": "Minimum free RAM"
+      },
+      "largest_free_ram_block": {
+        "name": "Largest free RAM block"
+      },
+      "mqtt_command_count": {
+        "name": "MQTT commands since startup"
+      },
+      "reset_reason": {
+        "name": "Reset reason"
+      },
+      "mac_address": {
+        "name": "MAC address"
+      },
+      "frame_rate": {
+        "name": "Frame rate"
+      },
+      "current_app": {
+        "name": "Current app"
+      },
+      "version": {
+        "name": "Version"
+      },
+      "ip_address": {
+        "name": "IP address"
+      },
+      "hostname": {
+        "name": "Hostname"
+      },
+      "last_notification": {
+        "name": "Last notification"
+      }
+    },
+    "binary_sensor": {
+      "physical_button_left": {
+        "name": "Left button"
+      },
+      "physical_button_select": {
+        "name": "Middle button"
+      },
+      "physical_button_right": {
+        "name": "Right button"
+      }
+    }
+  },
+  "selector": {
+    "night_color_mode": {
+      "options": {
+        "keep": "Keep current colors",
+        "global": "Default text color (including the clock)",
+        "clock": "Clock color only"
+      }
+    },
+    "night_toggle": {
+      "options": {
+        "keep": "Unchanged",
+        "on": "On",
+        "off": "Off"
+      }
+    },
+    "night_brightness": {
+      "options": {
+        "keep": "Unchanged",
+        "automatic": "Automatic",
+        "manual": "Manual"
+      }
+    },
+    "night_clock_style": {
+      "options": {
+        "keep": "Unchanged",
+        "0": "Time only",
+        "1": "Calendar box",
+        "2": "Calendar box, top bar",
+        "3": "Rounded calendar box",
+        "4": "Rounded calendar box, top bar",
+        "5": "Large clock",
+        "6": "Binary clock"
+      }
+    },
+    "quiet_mode": {
+      "options": {
+        "off": "Off",
+        "silent": "Mute sound",
+        "hide": "Hide notifications"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AWTRIX NG settings",
+        "menu_options": {
+          "add_app": "Add app",
+          "edit_app": "Edit app",
+          "remove_app": "Delete app",
+          "night_mode": "Night mode",
+          "quiet_hours": "Quiet hours",
+          "mqtt_buttons": "Physical buttons (MQTT)"
+        }
+      },
+      "quiet_hours": {
+        "title": "Quiet hours",
+        "description": "Applies to notifications sent by this integration. Priority notifications bypass quiet hours. Times use the Home Assistant time zone.",
+        "data": {
+          "mode": "Mode",
+          "start": "Start",
+          "end": "End"
+        }
+      },
+      "mqtt_buttons": {
+        "title": "Physical buttons (MQTT)",
+        "description": "Detected MQTT prefix: {detected_prefix}. Leave the override blank to use it. The clock and Home Assistant must use the same MQTT broker.",
+        "data": {
+          "enabled": "Enable buttons",
+          "prefix": "MQTT prefix override (optional)"
+        }
+      },
+      "night_mode": {
+        "title": "Night mode",
+        "description": "Choose what changes when Night mode turns on. A fixed brightness only applies in Manual mode. Default text color disables the separate clock color. Clock color only leaves the default text color unchanged. Turning Night mode off restores the previous settings.",
+        "data": {
+          "brightness_mode": "Brightness mode",
+          "brightness": "Manual brightness",
+          "rotation": "App rotation",
+          "show_time": "Switch to the Time app",
+          "clock_style": "Clock style",
+          "weekday_bar": "Time app weekday bar",
+          "color_mode": "Apply color to",
+          "color": "Night mode color",
+          "power": "Display power"
+        }
+      },
+      "add_app": {
+        "title": "Add app",
+        "data": {
+          "name": "Name",
+          "text": "Text (before the sensor value)",
+          "icon": "Icon name on the clock",
+          "sensor": "Text sensor",
+          "decimals": "Decimal places for the sensor value (optional)",
+          "duration": "Display time in the rotation (seconds, optional)",
+          "text_color": "Text color (optional, fixed)"
+        },
+        "sections": {
+          "progress": {
+            "name": "Progress bar (optional)",
+            "description": "Shows any numeric value as a bar below the text. The range sets which value is empty (0%) and which is full (100%), for example 0 to 3000 for watts.",
+            "data": {
+              "progress_sensor": "Progress bar sensor",
+              "progress_min": "Value for empty (0%)",
+              "progress_max": "Value for full (100%)"
+            }
+          },
+          "colors": {
+            "name": "Text color by sensor value (optional)",
+            "description": "Colors the text by any numeric value, such as power consumption. Values below the lower threshold use the first color, values at or above the upper threshold use the last, and values between use the middle color. For only two colors, set both thresholds to the same value.",
+            "data": {
+              "color_sensor": "Text color sensor",
+              "color_low_threshold": "Lower threshold",
+              "color_high_threshold": "Upper threshold",
+              "color_low": "Color below the lower threshold",
+              "color_mid": "Color between thresholds",
+              "color_high": "Color at or above the upper threshold"
+            }
+          }
+        }
+      },
+      "edit_app": {
+        "title": "Edit app",
+        "data": {
+          "app": "Custom app"
+        }
+      },
+      "edit_details": {
+        "title": "Edit app",
+        "data": {
+          "name": "Name",
+          "text": "Text (before the sensor value)",
+          "icon": "Icon name on the clock",
+          "sensor": "Text sensor",
+          "decimals": "Decimal places for the sensor value (optional)",
+          "duration": "Display time in the rotation (seconds, optional)",
+          "text_color": "Text color (optional, fixed)"
+        },
+        "sections": {
+          "progress": {
+            "name": "Progress bar (optional)",
+            "description": "Shows any numeric value as a bar below the text. The range sets which value is empty (0%) and which is full (100%), for example 0 to 3000 for watts.",
+            "data": {
+              "progress_sensor": "Progress bar sensor",
+              "progress_min": "Value for empty (0%)",
+              "progress_max": "Value for full (100%)"
+            }
+          },
+          "colors": {
+            "name": "Text color by sensor value (optional)",
+            "description": "Colors the text by any numeric value, such as power consumption. Values below the lower threshold use the first color, values at or above the upper threshold use the last, and values between use the middle color. For only two colors, set both thresholds to the same value.",
+            "data": {
+              "color_sensor": "Text color sensor",
+              "color_low_threshold": "Lower threshold",
+              "color_high_threshold": "Upper threshold",
+              "color_low": "Color below the lower threshold",
+              "color_mid": "Color between thresholds",
+              "color_high": "Color at or above the upper threshold"
+            }
+          }
+        }
+      },
+      "remove_app": {
+        "title": "Delete app",
+        "data": {
+          "app": "Custom app"
+        }
+      }
+    },
+    "error": {
+      "name_required": "Enter a name.",
+      "duplicate_name": "An app already uses that name.",
+      "content_required": "Enter text or an icon, or select a sensor.",
+      "icon_too_long": "The icon name cannot exceed 64 characters.",
+      "invalid_thresholds": "The lower threshold cannot be higher than the upper threshold.",
+      "mqtt_required": "Set up the Home Assistant MQTT integration first.",
+      "invalid_topic_prefix": "The MQTT prefix must not contain wildcard characters.",
+      "night_color_required": "Choose a color for this mode.",
+      "thresholds_required": "Enter both the lower and upper threshold.",
+      "invalid_progress_range": "Full must be greater than Empty."
+    }
+  }
+}

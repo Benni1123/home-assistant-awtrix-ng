@@ -1,0 +1,20 @@
+{
+  "domain": "awtrix_ng",
+  "name": "AWTRIX NG",
+  "after_dependencies": [
+    "mqtt"
+  ],
+  "codeowners": [
+    "@Benni1123"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Benni1123/home-assistant-awtrix-ng",
+  "issue_tracker": "https://github.com/Benni1123/home-assistant-awtrix-ng/issues",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "requirements": [],
+  "version": "0.9.9",
+  "zeroconf": [
+    "_awtrixng._tcp.local."
+  ]
+}

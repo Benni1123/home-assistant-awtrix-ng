@@ -1,0 +1,101 @@
+notify:
+  name: Send notification
+  description: >
+    Sends a notification and updates the Last notification sensor for each
+    clock that receives it. Use the individual fields or pass additional
+    AWTRIX options in the payload.
+  fields:
+    device_id:
+      name: Clock
+      description: Select one clock, or leave blank to send to all configured clocks.
+      selector:
+        device:
+          filter:
+            - integration: awtrix_ng
+    text:
+      name: Text
+      description: The text to show on the display.
+      required: false
+      example: "Laundry is done"
+      selector:
+        text:
+    icon:
+      name: Icon
+      description: The icon name as saved on your clock.
+      required: false
+      example: "laundry"
+      selector:
+        text:
+    textColor:
+      name: Text color
+      description: Enter a hex color, such as "#00AAFF".
+      required: false
+      example: "#00AAFF"
+      selector:
+        text:
+    durationMs:
+      name: Display duration
+      description: How long to show the notification, in milliseconds.
+      required: false
+      example: 8000
+      selector:
+        number:
+          min: 100
+          max: 120000
+          step: 100
+          unit_of_measurement: ms
+          mode: box
+    priority: &priority_field
+      name: Bypass quiet hours
+      description: Deliver the notification unchanged during quiet hours.
+      selector:
+        boolean: {}
+    payload:
+      name: Payload
+      description: >
+        Additional AWTRIX API fields as an object or JSON string, such as
+        sound, progress, or draw. Individual fields override matching keys
+        in the payload.
+      required: false
+      example:
+        sound: "ding"
+        progress: 75
+      selector:
+        object: {}
+
+show_app:
+  name: Show app
+  description: Adds a saved app to the clock's rotation.
+  fields:
+    app: &app_field
+      name: Custom app
+      required: true
+      selector:
+        entity:
+          filter:
+            - integration: awtrix_ng
+              domain: switch
+              device_class: switch
+
+hide_app:
+  name: Hide app
+  description: Removes a saved app from the clock's rotation.
+  fields:
+    app: *app_field
+
+spotlight_app:
+  name: Spotlight app
+  description: Temporarily shows a custom app's current content over the running display.
+  fields:
+    app: *app_field
+    durationMs:
+      name: Display duration
+      default: 10000
+      selector:
+        number:
+          min: 100
+          max: 120000
+          step: 100
+          unit_of_measurement: ms
+          mode: box
+    priority: *priority_field
