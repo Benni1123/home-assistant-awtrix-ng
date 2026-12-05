@@ -126,7 +126,12 @@
           "Rounded calendar box": "Rundes Kalenderkästchen",
           "Rounded calendar box, top bar": "Rundes Kalenderkästchen mit Leiste oben",
           "Large clock": "Große Uhr",
-          "Binary clock": "Binäruhr"
+          "Binary clock": "Binäruhr",
+          "Calendar sheet": "Kalenderblatt",
+          "Ring calendar": "Ringkalender",
+          "Split-flap": "Fallblattanzeige",
+          "Month sheet": "Monatsblatt",
+          "Big clock": "Große Uhr"
         }
       },
       "active_app": {
@@ -256,7 +261,12 @@
         "3": "Rundes Kalenderkästchen",
         "4": "Rundes Kalenderkästchen mit Leiste oben",
         "5": "Große Uhr",
-        "6": "Binäruhr"
+        "6": "Binäruhr",
+        "sheet": "Kalenderblatt",
+        "ring": "Ringkalender",
+        "flap": "Fallblattanzeige",
+        "month": "Monatsblatt",
+        "big": "Große Uhr"
       }
     },
     "quiet_mode": {

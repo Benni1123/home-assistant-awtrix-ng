@@ -126,7 +126,12 @@
           "Rounded calendar box": "Rounded calendar box",
           "Rounded calendar box, top bar": "Rounded calendar box, top bar",
           "Large clock": "Large clock",
-          "Binary clock": "Binary clock"
+          "Binary clock": "Binary clock",
+          "Calendar sheet": "Calendar sheet",
+          "Ring calendar": "Ring calendar",
+          "Split-flap": "Split-flap",
+          "Month sheet": "Month sheet",
+          "Big clock": "Big clock"
         }
       },
       "active_app": {
@@ -256,7 +261,12 @@
         "3": "Rounded calendar box",
         "4": "Rounded calendar box, top bar",
         "5": "Large clock",
-        "6": "Binary clock"
+        "6": "Binary clock",
+        "sheet": "Calendar sheet",
+        "ring": "Ring calendar",
+        "flap": "Split-flap",
+        "month": "Month sheet",
+        "big": "Big clock"
       }
     },
     "quiet_mode": {

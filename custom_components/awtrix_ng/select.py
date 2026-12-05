@@ -11,7 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .api import AwtrixApiError
-from .const import CLOCK_STYLES, CLOCK_STYLE_NAMES, DOMAIN
+from .const import DOMAIN, clock_styles
 from .coordinator import AwtrixCoordinator
 from .entity import AwtrixEntity
 
@@ -78,10 +78,9 @@ class AwtrixBrightnessModeSelect(AwtrixEntity, SelectEntity):
 
 
 class AwtrixClockStyleSelect(AwtrixEntity, SelectEntity):
-    """The clock layout (settings key timeMode)."""
+    """The clock layout exposed by this device."""
 
     _attr_translation_key = "clock_style"
-    _attr_options = CLOCK_STYLE_NAMES
 
     def __init__(self, coordinator: AwtrixCoordinator, uid: str) -> None:
         """Initialize."""
@@ -89,20 +88,25 @@ class AwtrixClockStyleSelect(AwtrixEntity, SelectEntity):
         self._attr_unique_id = f"{uid}_clock_style"
 
     @property
+    def options(self) -> list[str]:
+        """List the styles supported by the clock."""
+        _, styles = clock_styles(self.coordinator.settings, self.coordinator.capabilities)
+        return list(styles.values())
+
+    @property
     def current_option(self) -> str | None:
-        """Map timeMode to its readable name."""
-        mode = self.coordinator.settings.get("timeMode")
-        for value, name in CLOCK_STYLES:
-            if value == mode:
-                return name
-        return None
+        """Read the selected style from the clock."""
+        settings = self.coordinator.settings
+        key, styles = clock_styles(settings, self.coordinator.capabilities)
+        return styles.get(settings.get(key))
 
     async def async_select_option(self, option: str) -> None:
-        """Send the selected timeMode."""
-        for value, name in CLOCK_STYLES:
+        """Write the selected style to the clock."""
+        key, styles = clock_styles(self.coordinator.settings, self.coordinator.capabilities)
+        for value, name in styles.items():
             if name == option:
                 try:
-                    await self.coordinator.apply_settings({"timeMode": value})
+                    await self.coordinator.apply_settings({key: value})
                 except AwtrixApiError as err:
                     raise HomeAssistantError(f"AWTRIX NG: {err}") from err
                 return

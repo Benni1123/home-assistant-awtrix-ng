@@ -5,7 +5,7 @@ import asyncio
 from homeassistant.helpers.storage import Store
 
 from .api import AwtrixApiError
-from .const import APP_TIME, DEFAULT_NIGHT_COLOR, DOMAIN
+from .const import APP_TIME, DEFAULT_NIGHT_COLOR, DOMAIN, clock_styles
 
 CONF_NIGHT_MODE = "night_mode"
 DEFAULT_NIGHT_PROFILE = {
@@ -66,8 +66,11 @@ class NightMode:
                 patch["brightness"] = round(profile["brightness"] * 255 / 100)
         if (rotation := profile.get("rotation", "keep")) != "keep":
             patch["autoTransition"] = rotation == "on"
-        if (style := profile.get("clock_style", "keep")) != "keep":
-            patch["timeMode"] = int(style)
+        key, styles = clock_styles(settings, self.coordinator.capabilities)
+        for value in styles:
+            if str(value) == str(profile.get("clock_style", "keep")):
+                patch[key] = value
+                break
         color_mode = profile.get("color_mode")
         if "color" in profile:
             if color_mode == "global":

@@ -19,7 +19,7 @@ from homeassistant.util import slugify
 from homeassistant.exceptions import HomeAssistantError
 
 from .api import AwtrixApiClient, AwtrixApiError
-from .const import CLOCK_STYLES, CONF_MQTT_BUTTONS, DOMAIN
+from .const import CONF_MQTT_BUTTONS, DOMAIN, clock_styles
 from .night_mode import CONF_NIGHT_MODE, night_profile
 from .notifications import CONF_QUIET_HOURS
 from .pushed_apps import CONF_APPS
@@ -352,6 +352,16 @@ class AwtrixOptionsFlow(OptionsFlowWithReload):
                     title="",
                     data={**self.config_entry.options, CONF_NIGHT_MODE: user_input},
                 )
+        store = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
+        coordinator = store["coordinator"] if store is not None else None
+        _, styles = clock_styles(
+            coordinator.settings if coordinator is not None else {},
+            coordinator.capabilities if coordinator is not None else {},
+        )
+        style_options = ["keep", *(str(value) for value in styles)]
+        suggested = dict(user_input or night_profile(self.config_entry.options))
+        saved_style = str(suggested.get("clock_style", "keep"))
+        suggested["clock_style"] = saved_style if saved_style in style_options else "keep"
         keep_on_off = selector.SelectSelector(
             {"options": ["keep", "on", "off"], "translation_key": "night_toggle"}
         )
@@ -373,7 +383,7 @@ class AwtrixOptionsFlow(OptionsFlowWithReload):
                         vol.Required("show_time", default=False): selector.BooleanSelector(),
                         vol.Required("clock_style", default="keep"): selector.SelectSelector(
                             {
-                                "options": ["keep", *(str(mode) for mode, _ in CLOCK_STYLES)],
+                                "options": style_options,
                                 "translation_key": "night_clock_style",
                             }
                         ),
@@ -388,7 +398,7 @@ class AwtrixOptionsFlow(OptionsFlowWithReload):
                         vol.Required("power", default="keep"): keep_on_off,
                     }
                 ),
-                user_input if user_input is not None else night_profile(self.config_entry.options),
+                suggested,
             ),
             errors=errors,
         )
