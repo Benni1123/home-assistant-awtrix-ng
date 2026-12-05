@@ -7,7 +7,8 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant import data_entry_flow
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlowWithReload
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import FlowResult, section
@@ -29,6 +30,10 @@ _SCHEMA = vol.Schema(
         vol.Optional(CONF_USERNAME): selector.TextSelector(),
         vol.Optional(CONF_PASSWORD): selector.TextSelector({"type": "password"}),
     }
+)
+_REPLACE_DEVICE = "replace_device"
+_RECONFIGURE_SCHEMA = _SCHEMA.extend(
+    {vol.Optional(_REPLACE_DEVICE, default=False): selector.BooleanSelector()}
 )
 
 _PROGRESS_FIELDS = ("progress_sensor", "progress_min", "progress_max")
@@ -105,6 +110,10 @@ class CannotConnect(HomeAssistantError):
     """Error while connecting to the clock."""
 
 
+def _normalize_uid(uid: str) -> str:
+    return uid.lower().replace(":", "")
+
+
 def _connection_data(user_input, previous=None):
     host = user_input[CONF_HOST].strip()
     parsed = urlsplit(f"//{host}")
@@ -151,7 +160,7 @@ class AwtrixConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlowWithReload:
         """Open the display app manager."""
         return AwtrixOptionsFlow()
 
@@ -173,8 +182,10 @@ class AwtrixConfigFlow(ConfigFlow, domain=DOMAIN):
         self._discovered_host = host if discovery_info.port == 80 else f"{host}:{discovery_info.port}"
         advertised_id = discovery_info.properties.get("id")
         if advertised_id:
-            await self.async_set_unique_id(advertised_id.lower().replace(":", ""))
+            unique_id = _normalize_uid(advertised_id)
+            await self.async_set_unique_id(unique_id)
             self._abort_if_unique_id_configured()
+            self._abort_if_clock_configured(unique_id)
         self.context["title_placeholders"] = {
             "name": discovery_info.properties.get("name") or host
         }
@@ -216,19 +227,40 @@ class AwtrixConfigFlow(ConfigFlow, domain=DOMAIN):
                     errors["base"] = "cannot_connect"
         if user_input is not None and not errors:
             uid = device["uid"]
+            unique_id = _normalize_uid(uid)
             if entry is not None:
-                if uid == entry.data["uid"]:
-                    return self.async_update_and_abort(entry, data_updates=data)
-                errors["base"] = "different_device"
-            elif self.context.get("unique_id") not in (
-                None, uid.lower().replace(":", "")
-            ):
+                if unique_id == _normalize_uid(entry.data.get("device_uid", entry.data["uid"])):
+                    return self.async_update_reload_and_abort(entry, data_updates=data)
+                if step_id != "reconfigure" or not user_input.get(_REPLACE_DEVICE):
+                    errors["base"] = (
+                        "confirm_replacement" if step_id == "reconfigure" else "different_device"
+                    )
+                else:
+                    self._abort_if_clock_configured(unique_id, exclude_entry=entry)
+                    options = dict(entry.options)
+                    if CONF_MQTT_BUTTONS in options:
+                        options[CONF_MQTT_BUTTONS] = {**options[CONF_MQTT_BUTTONS], "prefix": ""}
+                    return self.async_update_reload_and_abort(
+                        entry,
+                        unique_id=unique_id,
+                        data_updates={**data, "device_uid": uid},
+                        options=options,
+                    )
+            elif self.context.get("unique_id") not in (None, unique_id):
                 errors["base"] = "different_device"
             else:
-                await self.async_set_unique_id(uid)
+                await self.async_set_unique_id(unique_id)
                 self._abort_if_unique_id_configured()
+                self._abort_if_clock_configured(unique_id)
+                # A replaced clock's old UID may still identify its HA entities.
+                if any(
+                    _normalize_uid(other.data["uid"]) == unique_id
+                    for other in self._async_current_entries(include_ignore=False)
+                ):
+                    data = {**data, "device_uid": uid}
+                    uid = uuid4().hex
                 return self.async_create_entry(
-                    title=f"AWTRIX NG ({device.get('hostname') or uid})",
+                    title=f"AWTRIX NG ({device.get('hostname') or unique_id})",
                     data={**data, "uid": uid},
                 )
         suggested = dict(user_input or {
@@ -238,12 +270,22 @@ class AwtrixConfigFlow(ConfigFlow, domain=DOMAIN):
         suggested.pop(CONF_PASSWORD, None)
         return self.async_show_form(
             step_id=step_id,
-            data_schema=self.add_suggested_values_to_schema(_SCHEMA, suggested),
+            data_schema=self.add_suggested_values_to_schema(
+                _RECONFIGURE_SCHEMA if step_id == "reconfigure" else _SCHEMA, suggested
+            ),
             errors=errors,
         )
 
+    def _abort_if_clock_configured(self, unique_id, *, exclude_entry=None):
+        """Check the physical UID, including entries created before UID normalization."""
+        for entry in self._async_current_entries(include_ignore=False):
+            if entry is not exclude_entry and unique_id == _normalize_uid(
+                entry.data.get("device_uid", entry.data["uid"])
+            ):
+                raise data_entry_flow.AbortFlow("already_configured")
 
-class AwtrixOptionsFlow(OptionsFlow):
+
+class AwtrixOptionsFlow(OptionsFlowWithReload):
     """Create, edit and remove display apps in the integration UI."""
 
     _app_id: str | None = None
@@ -278,8 +320,9 @@ class AwtrixOptionsFlow(OptionsFlow):
         store = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
         if store is not None:
             try:
+                data = self.config_entry.data
                 detected_prefix = await store["client"].get_mqtt_prefix(
-                    self.config_entry.data["uid"]
+                    data.get("device_uid", data["uid"])
                 )
             except AwtrixApiError:
                 pass

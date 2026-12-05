@@ -21,11 +21,12 @@
       },
       "reconfigure": {
         "title": "Change connection settings",
-        "description": "Leave the password blank to keep it if the username is unchanged. Clear the username to remove the web login.",
+        "description": "Enter the new address. Enable clock replacement only when switching to a different AWTRIX NG clock. Leave the password blank to keep it if the username is unchanged, or clear the username to remove the web login.",
         "data": {
-          "host": "Address",
+          "host": "IP address or hostname",
           "username": "Web username",
-          "password": "Web password"
+          "password": "Web password",
+          "replace_device": "Replace the clock and keep existing entities"
         }
       },
       "reauth_confirm": {
@@ -42,6 +43,7 @@
       "invalid_auth": "The clock rejected the web login.",
       "invalid_connection": "Enter a hostname or IP address, optionally with a port.",
       "different_device": "A different clock responded at this address.",
+      "confirm_replacement": "A different clock responded. Enable clock replacement if you want to use it with this integration entry.",
       "unknown": "Unexpected error."
     },
     "abort": {

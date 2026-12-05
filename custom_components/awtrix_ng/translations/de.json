@@ -21,11 +21,12 @@
       },
       "reconfigure": {
         "title": "Verbindung ändern",
-        "description": "Lasse das Passwort bei unverändertem Benutzernamen leer, um es zu behalten. Leere den Benutzernamen, um den Web-Login zu entfernen.",
+        "description": "Gib die neue Adresse ein. Aktiviere den Gerätetausch nur, wenn du auf eine andere AWTRIX-NG-Uhr wechselst. Lasse das Passwort bei unverändertem Benutzernamen leer, um es zu behalten. Leere den Benutzernamen, um den Web-Login zu entfernen.",
         "data": {
-          "host": "Adresse",
+          "host": "IP-Adresse oder Hostname",
           "username": "Web-Benutzername",
-          "password": "Web-Passwort"
+          "password": "Web-Passwort",
+          "replace_device": "Uhr ersetzen und vorhandene Entitäten behalten"
         }
       },
       "reauth_confirm": {
@@ -42,6 +43,7 @@
       "invalid_auth": "Die Uhr hat den Web-Login abgelehnt.",
       "invalid_connection": "Gib einen Hostnamen oder eine IP-Adresse ein, optional mit Port.",
       "different_device": "Unter dieser Adresse antwortet eine andere Uhr.",
+      "confirm_replacement": "Unter dieser Adresse antwortet eine andere Uhr. Aktiviere den Gerätetausch, wenn du sie mit diesem Integrationseintrag verwenden möchtest.",
       "unknown": "Unerwarteter Fehler."
     },
     "abort": {

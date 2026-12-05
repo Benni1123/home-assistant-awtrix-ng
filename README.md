@@ -22,7 +22,7 @@ The integration talks to the clock over its local HTTP API. MQTT is optional and
 **Setup**
 
 - Automatic discovery via mDNS, or manual entry of host, port and optional web login (HTTP Basic Auth)
-- Change the connection at any time via *Reconfigure* without losing entities or automations
+- Change the IP address or replace the clock via *Reconfigure* without losing entities or automations
 
 **Display control**
 
@@ -126,7 +126,7 @@ Die Integration spricht die Uhr über ihre lokale HTTP-API an. MQTT ist optional
 **Einrichtung**
 
 - Automatische Erkennung per mDNS oder manuelle Eingabe von Host, Port und optionalem Web-Login (HTTP Basic Auth)
-- Die Verbindung lässt sich jederzeit über *Neu konfigurieren* ändern, ohne Entitäten oder Automationen zu verlieren
+- IP-Adresse ändern oder Uhr ersetzen über *Neu konfigurieren*, ohne Entitäten oder Automationen zu verlieren
 
 **Anzeigesteuerung**
 

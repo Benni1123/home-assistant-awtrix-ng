@@ -39,6 +39,8 @@ class NightMode:
     def __init__(self, hass, entry, coordinator):
         self.coordinator = coordinator
         self.profile = night_profile(entry.options)
+        self._legacy_uid = entry.data["uid"]
+        self._device_uid = entry.data.get("device_uid", self._legacy_uid)
         self.store = Store(hass, 1, f"{DOMAIN}.night_mode.{entry.entry_id}")
         self.snapshot = None
         self.lock = asyncio.Lock()
@@ -46,9 +48,14 @@ class NightMode:
     async def async_load(self):
         """Recover the restore point and apply edits to an active profile."""
         async with self.lock:
-            self.snapshot = await self.store.async_load()
-            if self.snapshot is not None:
-                await self._sync_profile()
+            snapshot = await self.store.async_load()
+            if snapshot is None:
+                return
+            if snapshot.get("device_uid", self._legacy_uid) != self._device_uid:
+                await self.store.async_remove()
+                return
+            self.snapshot = snapshot
+            await self._sync_profile()
 
     def _plan(self, settings):
         profile = self.profile
@@ -103,7 +110,12 @@ class NightMode:
 
         # Save both the old and newly managed values before any writes. A retry
         # can then finish the edit or restore daytime settings after a partial write.
-        pending = {"plan": plan, "before": before, "applied": False}
+        pending = {
+            "device_uid": self._device_uid,
+            "plan": plan,
+            "before": before,
+            "applied": False,
+        }
         await self.store.async_save(pending)
         self.snapshot = pending
         changes = {
@@ -121,7 +133,7 @@ class NightMode:
         restore_point["settings"] = {
             key: before["settings"][key] for key in plan["settings"]
         }
-        updated = {"plan": plan, "before": restore_point, "applied": True}
+        updated = {**pending, "before": restore_point, "applied": True}
         await self.store.async_save(updated)
         self.snapshot = updated
 

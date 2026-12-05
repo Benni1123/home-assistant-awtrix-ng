@@ -32,7 +32,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     prefix = settings.get("prefix")
     if not prefix:
         try:
-            prefix = await coordinator.client.get_mqtt_prefix(uid)
+            prefix = await coordinator.client.get_mqtt_prefix(entry.data.get("device_uid", uid))
         except AwtrixApiError as err:
             raise PlatformNotReady("Could not read the AWTRIX MQTT prefix") from err
     async_add_entities(
