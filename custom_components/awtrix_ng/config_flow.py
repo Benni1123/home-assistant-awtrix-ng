@@ -289,13 +289,137 @@ class AwtrixOptionsFlow(OptionsFlowWithReload):
     """Create, edit and remove display apps in the integration UI."""
 
     _app_id: str | None = None
+    _radio_stations: list[dict] | None = None
+    _radio_station_name: str | None = None
+
+    @property
+    def _radio_coordinator(self):
+        store = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
+        if store and store["coordinator"].supports_radio:
+            return store["coordinator"]
+        return None
 
     async def async_step_init(self, user_input=None) -> FlowResult:
         """Show the app management menu."""
         options = ["add_app", "night_mode", "quiet_hours", "mqtt_buttons"]
         if self.config_entry.options.get(CONF_APPS):
             options.extend(("edit_app", "remove_app"))
+        if self._radio_coordinator is not None:
+            options.append("radio_stations")
         return self.async_show_menu(step_id="init", menu_options=options)
+
+    async def async_step_radio_stations(self, user_input=None) -> FlowResult:
+        """Fetch the stations from the clock and show available edits."""
+        coordinator = self._radio_coordinator
+        if coordinator is None:
+            return self.async_abort(reason="radio_unavailable")
+        try:
+            self._radio_stations = await coordinator.client.get_radio_stations()
+        except AwtrixApiError:
+            return self.async_abort(reason="radio_unavailable")
+        options = []
+        if len(self._radio_stations) < 32:
+            options.append("add_radio_station")
+        if self._radio_stations:
+            options.extend(("edit_radio_station", "remove_radio_station"))
+        return self.async_show_menu(step_id="radio_stations", menu_options=options)
+
+    async def async_step_add_radio_station(self, user_input=None) -> FlowResult:
+        """Enter a station name and stream URL."""
+        return await self._radio_station_form("add_radio_station", user_input)
+
+    async def async_step_edit_radio_station(self, user_input=None) -> FlowResult:
+        """Pick the station to edit."""
+        if user_input is None:
+            return self._pick_radio_station("edit_radio_station")
+        self._radio_station_name = user_input["station"]
+        return await self.async_step_edit_radio_station_details()
+
+    async def async_step_edit_radio_station_details(self, user_input=None) -> FlowResult:
+        """Change the selected station without moving it in the list."""
+        return await self._radio_station_form(
+            "edit_radio_station_details", user_input, self._radio_station_name
+        )
+
+    async def async_step_remove_radio_station(self, user_input=None) -> FlowResult:
+        """Remove the selected station from the clock."""
+        if user_input is None:
+            return self._pick_radio_station("remove_radio_station")
+        stations = [
+            station for station in self._radio_stations
+            if station["name"] != user_input["station"]
+        ]
+        return await self._save_radio_stations(stations)
+
+    def _pick_radio_station(self, step_id):
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=vol.Schema(
+                {
+                    vol.Required("station"): selector.SelectSelector(
+                        {"options": [station["name"] for station in self._radio_stations]}
+                    ),
+                }
+            ),
+        )
+
+    async def _radio_station_form(self, step_id, user_input, previous_name=None):
+        original = self._radio_stations
+        existing = next((station for station in original if station["name"] == previous_name), {})
+        errors = {}
+        if user_input is not None:
+            name, url = user_input["name"].strip(), user_input["url"].strip()
+            if not 1 <= len(name.encode("utf-8")) <= 24:
+                errors["name"] = "radio_invalid_name"
+            elif name != previous_name and any(station["name"] == name for station in original):
+                errors["name"] = "radio_duplicate_name"
+            try:
+                parsed = urlsplit(url)
+                valid_url = (
+                    parsed.scheme in ("http", "https") and bool(parsed.hostname)
+                    and len(url.encode("utf-8")) <= 255
+                    and not any(char.isspace() for char in url)
+                )
+                # Accessing the port also validates it, if present.
+                if parsed.port == 0:
+                    valid_url = False
+            except ValueError:
+                valid_url = False
+            if not valid_url:
+                errors["url"] = "radio_invalid_url"
+            if not errors:
+                updated = {"name": name, "url": url}
+                stations = [
+                    updated if station["name"] == previous_name else station for station in original
+                ]
+                if previous_name is None:
+                    stations.append(updated)
+                return await self._save_radio_stations(stations)
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema(
+                    {
+                        vol.Required("name"): selector.TextSelector(),
+                        vol.Required("url"): selector.TextSelector(),
+                    }
+                ),
+                user_input if user_input is not None else existing,
+            ),
+            errors=errors,
+        )
+
+    async def _save_radio_stations(self, stations):
+        coordinator = self._radio_coordinator
+        if coordinator is None:
+            return self.async_abort(reason="radio_unavailable")
+        try:
+            if not await coordinator.async_replace_radio_stations(self._radio_stations, stations):
+                return self.async_abort(reason="radio_stations_changed")
+        except AwtrixApiError as err:
+            reason = "radio_stations_not_persisted" if err.status == 507 else "radio_save_failed"
+            return self.async_abort(reason=reason)
+        return self.async_create_entry(title="", data=dict(self.config_entry.options))
 
     async def async_step_mqtt_buttons(self, user_input=None) -> FlowResult:
         """Configure optional MQTT button events for this clock."""
@@ -343,25 +467,44 @@ class AwtrixOptionsFlow(OptionsFlowWithReload):
 
     async def async_step_night_mode(self, user_input=None) -> FlowResult:
         """Configure the settings changed by the night switch."""
+        store = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
+        coordinator = store["coordinator"] if store is not None else None
+        style_key, styles = clock_styles(
+            coordinator.settings if coordinator is not None else {},
+            coordinator.capabilities if coordinator is not None else {},
+        )
         errors = {}
         if user_input is not None:
             if user_input["color_mode"] != "keep" and user_input.get("color") is None:
                 errors["color"] = "night_color_required"
-            else:
+            if (
+                style_key == "clockFace"
+                and user_input.get("clock_date_mode") == "custom"
+                and user_input.get("clock_date_color") is None
+            ):
+                errors["clock_date_color"] = "night_color_required"
+            if not errors:
                 return self.async_create_entry(
                     title="",
                     data={**self.config_entry.options, CONF_NIGHT_MODE: user_input},
                 )
-        store = self.hass.data.get(DOMAIN, {}).get(self.config_entry.entry_id)
-        coordinator = store["coordinator"] if store is not None else None
-        _, styles = clock_styles(
-            coordinator.settings if coordinator is not None else {},
-            coordinator.capabilities if coordinator is not None else {},
-        )
         style_options = ["keep", *(str(value) for value in styles)]
         suggested = dict(user_input or night_profile(self.config_entry.options))
         saved_style = str(suggested.get("clock_style", "keep"))
         suggested["clock_style"] = saved_style if saved_style in style_options else "keep"
+        brightness_modes = ["keep", "automatic", "manual"]
+        if coordinator is not None and not coordinator.supports_auto_brightness:
+            brightness_modes.remove("automatic")
+            if suggested.get("brightness_mode") == "automatic":
+                suggested["brightness_mode"] = "keep"
+        date_option = {}
+        if style_key == "clockFace":
+            date_option = {
+                vol.Required("clock_date_mode", default="hide"): selector.SelectSelector(
+                    {"options": ["hide", "keep", "custom"], "translation_key": "night_clock_date_mode"}
+                ),
+                vol.Optional("clock_date_color"): selector.ColorRGBSelector(),
+            }
         keep_on_off = selector.SelectSelector(
             {"options": ["keep", "on", "off"], "translation_key": "night_toggle"}
         )
@@ -372,7 +515,7 @@ class AwtrixOptionsFlow(OptionsFlowWithReload):
                     {
                         vol.Required("brightness_mode", default="keep"): selector.SelectSelector(
                             {
-                                "options": ["keep", "automatic", "manual"],
+                                "options": brightness_modes,
                                 "translation_key": "night_brightness",
                             }
                         ),
@@ -387,6 +530,7 @@ class AwtrixOptionsFlow(OptionsFlowWithReload):
                                 "translation_key": "night_clock_style",
                             }
                         ),
+                        **date_option,
                         vol.Required("weekday_bar", default="keep"): keep_on_off,
                         vol.Required("color_mode", default="keep"): selector.SelectSelector(
                             {

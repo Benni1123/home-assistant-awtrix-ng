@@ -60,10 +60,11 @@ class NightMode:
     def _plan(self, settings):
         profile = self.profile
         patch = {}
-        if (mode := profile.get("brightness_mode", "keep")) != "keep":
+        mode = profile.get("brightness_mode", "keep")
+        if self.coordinator.supports_auto_brightness and mode in ("manual", "automatic"):
             patch["autoBrightness"] = mode == "automatic"
-            if mode == "manual" and "brightness" in profile:
-                patch["brightness"] = round(profile["brightness"] * 255 / 100)
+        if mode == "manual" and "brightness" in profile:
+            patch["brightness"] = round(profile["brightness"] * 255 / 100)
         if (rotation := profile.get("rotation", "keep")) != "keep":
             patch["autoTransition"] = rotation == "on"
         key, styles = clock_styles(settings, self.coordinator.capabilities)
@@ -77,6 +78,12 @@ class NightMode:
                 patch.update(textColor=profile["color"], timeColor=None)
             elif color_mode == "clock":
                 patch["timeColor"] = profile["color"]
+        if key == "clockFace" and patch.get(key, settings.get(key)) == "big":
+            # The TC002 has no visibility setting for the Big clock footer.
+            date_mode = profile.get("clock_date_mode", "hide")
+            date_color = "#000000" if date_mode == "hide" else profile.get("clock_date_color")
+            if date_mode in ("hide", "custom") and date_color is not None:
+                patch.update(dateColor=date_color, calendarHeaderColor=date_color)
         plan = {"settings": {key: value for key, value in patch.items() if key in settings}}
         if (weekday_bar := profile.get("weekday_bar", "keep")) != "keep":
             plan["weekday_bar"] = weekday_bar == "on"

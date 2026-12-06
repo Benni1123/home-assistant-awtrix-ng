@@ -50,13 +50,38 @@
       "already_configured": "This clock is already configured."
     }
   },
+  "exceptions": {
+    "assist_not_ready": {
+      "message": "Select Home Assistant in the AWTRIX voice settings, wait until Assist is ready, and check that the clock is connected to MQTT."
+    },
+    "radio_station_missing": {
+      "message": "Choose a station saved on the clock. Add stations in the integration options or in the AWTRIX web interface."
+    }
+  },
   "entity": {
+    "event": {
+      "knob_turn": {
+        "name": "Knob rotation",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "clockwise": "Clockwise",
+              "counterclockwise": "Counterclockwise"
+            }
+          }
+        }
+      }
+    },
+    "media_player": {
+      "radio": { "name": "Internet radio" }
+    },
     "camera": {
       "screen": {
         "name": "Display preview"
       }
     },
     "button": {
+      "assist": { "name": "Start Assist" },
       "next_app": {
         "name": "Next app"
       },
@@ -77,6 +102,9 @@
       }
     },
     "switch": {
+      "calendar_animation": { "name": "Calendar animation" },
+      "big_clock_seconds": { "name": "Seconds on large clock" },
+      "enlarge_apps": { "name": "Enlarge apps" },
       "night_mode": {
         "name": "Night mode"
       },
@@ -102,6 +130,9 @@
       }
     },
     "number": {
+      "radio_volume": { "name": "Radio volume" },
+      "app_volume": { "name": "App volume" },
+      "alert_volume": { "name": "Alert volume" },
       "brightness": {
         "name": "Brightness"
       },
@@ -154,6 +185,21 @@
       }
     },
     "sensor": {
+      "assist_status": {
+        "name": "Assist status",
+        "state": {
+          "off": "Off",
+          "other_assistant": "Other assistant",
+          "offline": "Offline",
+          "connecting": "Connecting",
+          "ready": "Ready",
+          "starting": "Starting",
+          "listening": "Listening",
+          "processing": "Processing",
+          "speaking": "Speaking",
+          "error": "Error"
+        }
+      },
       "temperature": {
         "name": "Temperature"
       },
@@ -219,6 +265,8 @@
       }
     },
     "binary_sensor": {
+      "usb_power": { "name": "USB power" },
+      "low_battery": { "name": "Low battery" },
       "physical_button_left": {
         "name": "Left button"
       },
@@ -227,10 +275,20 @@
       },
       "physical_button_right": {
         "name": "Right button"
+      },
+      "physical_button_knob": {
+        "name": "Knob pressed"
       }
     }
   },
   "selector": {
+    "night_clock_date_mode": {
+      "options": {
+        "hide": "Hide",
+        "keep": "Keep daytime colors",
+        "custom": "Custom color"
+      }
+    },
     "night_color_mode": {
       "options": {
         "keep": "Keep current colors",
@@ -287,8 +345,41 @@
           "remove_app": "Delete app",
           "night_mode": "Night mode",
           "quiet_hours": "Quiet hours",
-          "mqtt_buttons": "Physical buttons (MQTT)"
+          "mqtt_buttons": "Physical buttons (MQTT)",
+          "radio_stations": "Radio stations"
         }
+      },
+      "radio_stations": {
+        "title": "Radio stations",
+        "description": "Manage the list stored on the clock. You can save up to 32 stations.",
+        "menu_options": {
+          "add_radio_station": "Add station",
+          "edit_radio_station": "Edit station",
+          "remove_radio_station": "Remove station"
+        }
+      },
+      "add_radio_station": {
+        "title": "Add radio station",
+        "data": {
+          "name": "Station name",
+          "url": "Stream URL"
+        }
+      },
+      "edit_radio_station": {
+        "title": "Choose a station to edit",
+        "data": { "station": "Radio station" }
+      },
+      "edit_radio_station_details": {
+        "title": "Edit radio station",
+        "data": {
+          "name": "Station name",
+          "url": "Stream URL"
+        }
+      },
+      "remove_radio_station": {
+        "title": "Remove radio station",
+        "description": "Submitting this form removes the selected station from the clock.",
+        "data": { "station": "Radio station" }
       },
       "quiet_hours": {
         "title": "Quiet hours",
@@ -316,6 +407,8 @@
           "rotation": "App rotation",
           "show_time": "Switch to the Time app",
           "clock_style": "Clock style",
+          "clock_date_mode": "Date and weekday (Big clock)",
+          "clock_date_color": "Custom date and weekday color",
           "weekday_bar": "Time app weekday bar",
           "color_mode": "Apply color to",
           "color": "Night mode color",
@@ -405,7 +498,16 @@
         }
       }
     },
+    "abort": {
+      "radio_unavailable": "Could not read the station list. Check the connection to your clock.",
+      "radio_stations_changed": "The station list changed while this form was open. Reopen Radio stations to see the latest list.",
+      "radio_save_failed": "The clock could not confirm the change. Reopen Radio stations to check the list before trying again.",
+      "radio_stations_not_persisted": "The clock applied the change but could not save it to permanent storage."
+    },
     "error": {
+      "radio_invalid_name": "Enter a station name that fits within 24 UTF-8 bytes.",
+      "radio_duplicate_name": "A station with this name already exists.",
+      "radio_invalid_url": "Enter an HTTP or HTTPS stream URL that fits within 255 bytes.",
       "name_required": "Enter a name.",
       "duplicate_name": "An app already uses that name.",
       "content_required": "Enter text or an icon, or select a sensor.",

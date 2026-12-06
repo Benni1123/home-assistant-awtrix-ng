@@ -31,6 +31,8 @@ PLATFORMS = [
     Platform.SENSOR,
     Platform.CAMERA,
     Platform.BINARY_SENSOR,
+    Platform.EVENT,
+    Platform.MEDIA_PLAYER,
 ]
 
 _NOTIFY_SCHEMA = vol.Schema(

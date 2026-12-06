@@ -23,7 +23,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
 from .coordinator import AwtrixCoordinator
-from .entity import AwtrixEntity
+from .entity import AwtrixEntity, sync_entity_support
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,14 +64,45 @@ async def async_setup_entry(
 
     entities = []
     for key, translation_key, unit, device_class, state_class in _SENSOR_DEFS:
-        if key in device:
+        supported = key in device and (
+            key not in ("lightLevel", "ldrRaw") or coordinator.supports_auto_brightness
+        )
+        if sync_entity_support(hass, "sensor", f"{uid}_{key}", supported):
             entities.append(
                 AwtrixDeviceSensor(
                     coordinator, uid, key, translation_key, unit, device_class, state_class
                 )
             )
     entities.append(AwtrixLastNotificationSensor(coordinator, uid))
+    if sync_entity_support(hass, "sensor", f"{uid}_assist_status", coordinator.supports_voice):
+        entities.append(AwtrixAssistStatus(coordinator, uid))
     async_add_entities(entities)
+
+
+class AwtrixAssistStatus(AwtrixEntity, SensorEntity):
+    """Show whether the clock's Home Assistant voice pipeline is ready."""
+
+    _attr_translation_key = "assist_status"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [
+        "off", "other_assistant", "offline", "connecting", "ready", "starting",
+        "listening", "processing", "speaking", "error",
+    ]
+
+    def __init__(self, coordinator, uid):
+        super().__init__(coordinator, uid)
+        self._attr_unique_id = f"{uid}_assist_status"
+
+    @property
+    def native_value(self) -> str | None:
+        voice = self.coordinator.voice
+        assistant = voice.get("assistant")
+        if assistant == "off":
+            return "off"
+        if assistant and assistant != "ha":
+            return "other_assistant"
+        state = voice.get("state")
+        return state if state in self.options else None
 
 
 class AwtrixDeviceSensor(AwtrixEntity, SensorEntity):

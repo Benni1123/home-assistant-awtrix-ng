@@ -2,11 +2,24 @@
 
 from __future__ import annotations
 
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, MANUFACTURER
 from .coordinator import AwtrixCoordinator
+
+
+def sync_entity_support(hass, domain, unique_id, supported):
+    """Disable unsupported registry entries while retaining IDs for a future swap."""
+    registry = er.async_get(hass)
+    if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
+        entry = registry.async_get(entity_id)
+        if not supported and entry.disabled_by is None:
+            registry.async_update_entity(entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION)
+        elif supported and entry.disabled_by == er.RegistryEntryDisabler.INTEGRATION:
+            registry.async_update_entity(entity_id, disabled_by=None)
+    return supported
 
 
 def rgb_to_hex(rgb) -> str:
@@ -79,7 +92,7 @@ class AwtrixEntity(CoordinatorEntity[AwtrixCoordinator]):
             identifiers={(DOMAIN, self._uid)},
             name="AWTRIX NG",
             manufacturer=MANUFACTURER,
-            model="AWTRIX NG",
+            model="TC002" if self.coordinator.is_tc002 else "AWTRIX NG",
             sw_version=device.get("version"),
         )
         hosts = self.coordinator.hass.data.get(DOMAIN, {}).get("_hosts", {})

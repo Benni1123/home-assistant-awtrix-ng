@@ -7,13 +7,14 @@ import logging
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .api import AwtrixApiError
 from .const import APP_TIME, DOMAIN
 from .coordinator import AwtrixCoordinator
-from .entity import AwtrixEntity
+from .entity import AwtrixEntity, sync_entity_support
+from .mqtt_helpers import async_mqtt_connection
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,6 +28,15 @@ async def async_setup_entry(
     store = hass.data[DOMAIN][entry.entry_id]
     coordinator: AwtrixCoordinator = store["coordinator"]
     uid = entry.data.get("uid", entry.entry_id)
+    supported = sync_entity_support(
+        hass, "button", f"{uid}_assist",
+        coordinator.supports_voice
+        and hass.config_entries.async_has_entries("mqtt", include_disabled=False),
+    )
+    assist = []
+    if supported and (connection := await async_mqtt_connection(hass, entry, coordinator)):
+        mqtt, prefix = connection
+        assist.append(AwtrixAssistButton(coordinator, uid, prefix, mqtt.async_publish))
     async_add_entities(
         [
             AwtrixSimpleButton(
@@ -71,8 +81,35 @@ async def async_setup_entry(
                 "mdi:restart",
                 coordinator.client.reboot,
             ),
+            *assist,
         ]
     )
+
+
+class AwtrixAssistButton(AwtrixEntity, ButtonEntity):
+    """Ask the AWTRIX microphone to start a Home Assistant Assist session."""
+
+    _attr_translation_key = "assist"
+    _attr_icon = "mdi:microphone"
+
+    def __init__(self, coordinator, uid, prefix, publish):
+        super().__init__(coordinator, uid)
+        self._attr_unique_id = f"{uid}_assist"
+        self._topic = f"{prefix}/cmd/voice/start"
+        self._publish = publish
+
+    async def async_press(self) -> None:
+        voice = self.coordinator.voice
+        mqtt = self.coordinator.device.get("mqtt", {})
+        if (
+            voice.get("assistant") != "ha"
+            or voice.get("state") != "ready"
+            or mqtt.get("state") != "connected"
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="assist_not_ready",
+            )
+        await self._publish(self.hass, self._topic, "", qos=0, retain=False)
 
 
 class AwtrixSimpleButton(AwtrixEntity, ButtonEntity):

@@ -4,7 +4,7 @@
 
 An unofficial Home Assistant integration for [AWTRIX NG](https://blueforcer.github.io/awtrix-ng/) pixel clocks such as the Ulanzi TC001.
 
-The integration talks to the clock over its local HTTP API. MQTT is optional and only needed for the physical buttons on the clock.
+The integration talks to the clock over its local HTTP API. MQTT is optional for physical controls and the dashboard button that starts Assist.
 
 ## Screenshots
 
@@ -55,6 +55,13 @@ The integration talks to the clock over its local HTTP API. MQTT is optional and
 - A camera entity with a live preview of the display for a Picture Entity card
 - A diagnostics download with the complete device state
 
+**TC002 features**
+
+- Knob presses and a separate rotation event (`clockwise`/`counterclockwise` with a `steps` attribute) with physical MQTT controls enabled.
+- USB power and low-battery sensors, plus switches for calendar animation, seconds on the large clock face, and app enlargement.
+- Internet radio with station selection, playback and volume. Use **AWTRIX NG → Configure → Radio stations** to add, edit or remove stations. The list is stored on the clock and shared with its web interface. Radio, app and alert volumes are percentages of the master volume.
+- **Home Assistant Assist:** In the clock's web interface, open **System → Voice assistant**, choose **Home Assistant**, then enter your Home Assistant URL and a long-lived access token. Select a pipeline with speech-to-text and text-to-speech. Once ready, hold the knob or enable “Hey AWTRIX”. With MQTT connected, the integration's **Start Assist** button also starts listening, without enabling MQTT discovery. The spoken reply uses the alert volume.
+
 **Optional: physical buttons via MQTT**
 
 - When MQTT is enabled on the clock, the left, middle and right buttons become binary sensors and device triggers. The MQTT prefix is read from the clock automatically
@@ -64,6 +71,7 @@ The integration talks to the clock over its local HTTP API. MQTT is optional and
 - *Sensor display*: keep an app visible while its sensor has a value
 - *Doorbell notification*: send a message to a selected clock
 - *Night mode schedule*: switch night mode at fixed times
+- *Knob brightness or volume*: use TC002 knob rotation to dim a light or adjust a media player's volume
 
 ## Installation
 
@@ -108,7 +116,7 @@ Copy `blueprints/automation/awtrix_ng` to the same path in your Home Assistant c
 
 Eine inoffizielle Home-Assistant-Integration für [AWTRIX-NG](https://blueforcer.github.io/awtrix-ng/)-Pixeluhren wie die Ulanzi TC001.
 
-Die Integration spricht die Uhr über ihre lokale HTTP-API an. MQTT ist optional und nur für die physischen Tasten der Uhr nötig.
+Die Integration spricht die Uhr über ihre lokale HTTP-API an. MQTT ist optional und wird für die Bedienelemente an der Uhr und den Dashboard-Knopf zum Starten von Assist benötigt.
 
 ## Screenshots
 
@@ -159,6 +167,13 @@ Die Integration spricht die Uhr über ihre lokale HTTP-API an. MQTT ist optional
 - Eine Kamera-Entität mit Live-Vorschau des Displays für eine Bildentitäts-Karte
 - Ein Diagnose-Download mit dem vollständigen Gerätestatus
 
+**Funktionen für TC002**
+
+- Drehknopf drücken und Drehungen als eigene Ereignisse (`clockwise`/`counterclockwise` mit dem Attribut `steps` für Rastschritte), wenn die physischen MQTT-Bedienelemente aktiviert sind.
+- USB-Strom und Akkuwarnung als Binärsensoren sowie Schalter für Kalenderanimation, Sekunden bei großer Uhr und vergrößerte Apps.
+- Internetradio mit Senderwahl, Wiedergabe und Lautstärke. Unter **AWTRIX NG → Konfigurieren → Radiosender** kannst du Sender hinzufügen, bearbeiten oder entfernen. Die Liste liegt auf der Uhr und ist auch im AWTRIX-Webinterface verfügbar. Radio-, App- und Meldungslautstärke sind Anteile der Gesamtlautstärke.
+- **Home Assistant Assist:** Im AWTRIX-Webinterface unter **System → Voice assistant** den Assistenten **Home Assistant** wählen, die Home-Assistant-Adresse und ein langlebiges Zugriffstoken eintragen. Eine Pipeline mit Sprach­erkennung und Sprachausgabe auswählen. Sobald Assist bereit ist, den Drehknopf gedrückt halten oder „Hey AWTRIX“ aktivieren. Wenn MQTT verbunden ist, startet auch **Assist starten** in der Integration das Zuhören, ohne MQTT-Discovery. Die Sprachausgabe verwendet die Meldungslautstärke.
+
 **Optional: physische Tasten über MQTT**
 
 - Ist MQTT auf der Uhr aktiviert, werden die linke, mittlere und rechte Taste zu Binärsensoren und Geräteauslösern. Das MQTT-Präfix liest die Integration automatisch von der Uhr ab
@@ -168,6 +183,7 @@ Die Integration spricht die Uhr über ihre lokale HTTP-API an. MQTT ist optional
 - *Sensor display*: Eine App sichtbar halten, solange ihr Sensor einen Wert liefert
 - *Doorbell notification*: Eine Nachricht an eine ausgewählte Uhr senden
 - *Night mode schedule*: Den Nachtmodus zu festen Zeiten schalten
+- *Knob brightness or volume*: Mit dem TC002-Drehknopf eine Lampe dimmen oder die Lautstärke eines Mediaplayers ändern
 
 ## Installation
 

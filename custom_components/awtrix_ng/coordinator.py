@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import timedelta
 
@@ -33,6 +34,7 @@ class AwtrixCoordinator(DataUpdateCoordinator[dict]):
         self.client = client
         self._capabilities: dict | None = None
         self._last_notification: dict | None = None
+        self._radio_stations_lock = asyncio.Lock()
 
     async def _async_update_data(self) -> dict:
         """Fetch device, settings, display and apps from the clock."""
@@ -50,14 +52,50 @@ class AwtrixCoordinator(DataUpdateCoordinator[dict]):
             if err.status == 401:
                 raise ConfigEntryAuthFailed("AWTRIX web login was rejected") from err
             raise UpdateFailed(str(err)) from err
+        capabilities = self._capabilities or {}
+        audio = {}
+        if capabilities.get("audio", {}).get("radio") is True:
+            try:
+                audio = await self.client.get_audio()
+            except AwtrixApiError as err:
+                _LOGGER.debug("Could not read AWTRIX audio: %s", err)
+        voice = {}
+        if capabilities.get("voice") is True:
+            try:
+                status = await self.client.get_voice()
+                # Keep only state and assistant type, not connection configuration.
+                voice = {
+                    "state": status.get("state"),
+                    "assistant": status.get("config", {}).get("assistant"),
+                }
+            except AwtrixApiError as err:
+                _LOGGER.debug("Could not read AWTRIX voice status: %s", err)
         return {
             "device": device,
             "settings": settings,
             "display": display,
             "apps": apps if isinstance(apps, list) else [],
-            "capabilities": self._capabilities or {},
+            "capabilities": capabilities,
+            "audio": audio,
+            "voice": voice,
             "last_notification": self._last_notification,
         }
+
+    @property
+    def is_tc002(self) -> bool:
+        """Identify the TC002 even when the capabilities endpoint is unavailable."""
+        return (
+            self.device.get("boardType") == "tc002"
+            or self.capabilities.get("platform", {}).get("id") == "tc002"
+        )
+
+    @property
+    def supports_auto_brightness(self) -> bool:
+        """Prefer the reported light sensor capability over the model fallback."""
+        light_sensor = self.capabilities.get("sensors", {}).get("light")
+        if isinstance(light_sensor, bool):
+            return light_sensor
+        return not self.is_tc002 and "autoBrightness" in self.settings
 
     async def apply_settings(self, patch: dict) -> dict:
         """Send a settings PATCH and adopt the returned settings at once."""
@@ -119,3 +157,32 @@ class AwtrixCoordinator(DataUpdateCoordinator[dict]):
     def capabilities(self) -> dict:
         """Capabilities of the clock, fetched once."""
         return self.data.get("capabilities", {})
+
+    @property
+    def supports_radio(self) -> bool:
+        """Whether the device can play internet radio."""
+        return self.capabilities.get("audio", {}).get("radio") is True
+
+    @property
+    def supports_voice(self) -> bool:
+        """Whether the firmware has a voice assistant."""
+        return self.capabilities.get("voice") is True
+
+    @property
+    def audio(self) -> dict:
+        """Current playback and station data."""
+        return self.data.get("audio", {})
+
+    async def async_replace_radio_stations(self, original: list[dict], stations: list[dict]) -> bool:
+        """Save the edit if the station list still matches what the user opened."""
+        async with self._radio_stations_lock:
+            if await self.client.get_radio_stations() != original:
+                return False
+            await self.client.set_radio_stations(stations)
+        await self.async_request_refresh()
+        return True
+
+    @property
+    def voice(self) -> dict:
+        """Current voice assistant status."""
+        return self.data.get("voice", {})

@@ -1,0 +1,87 @@
+blueprint:
+  name: AWTRIX NG – Knob brightness or volume
+  description: >
+    Use a TC002 knob to dim a light or adjust a media player's volume.
+    Enable physical MQTT controls for your AWTRIX NG device first.
+  domain: automation
+  input:
+    knob:
+      name: AWTRIX knob rotation event
+      description: Choose the rotation event, separate from the knob press sensor.
+      selector:
+        entity:
+          filter:
+            - integration: awtrix_ng
+              domain: event
+    controlled_entity:
+      name: Light or media player
+      description: Choose a dimmable light or a media player with adjustable volume.
+      selector:
+        entity:
+          filter:
+            - domain: light
+            - domain: media_player
+    step_percent:
+      name: Change per detent
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 25
+          step: 1
+          unit_of_measurement: "%"
+
+mode: queued
+max: 25
+max_exceeded: silent
+variables:
+  controlled_entity: !input controlled_entity
+  step_percent: !input step_percent
+
+triggers:
+  - trigger: state
+    entity_id: !input knob
+    not_to:
+      - unknown
+      - unavailable
+
+conditions:
+  - condition: template
+    value_template: >-
+      {% set event = trigger.to_state -%}
+      {{ event is not none
+         and event.attributes.get('event_type') in ['clockwise', 'counterclockwise']
+         and event.attributes.get('steps', 0) | int(0) > 0
+         and (as_timestamp(event.last_changed) - as_timestamp(event.state, 0)) | abs < 1
+         and has_value(controlled_entity) }}
+
+actions:
+  - variables:
+      change: >-
+        {% set direction = 1 if trigger.to_state.attributes.event_type == 'clockwise' else -1 -%}
+        {{ direction * trigger.to_state.attributes.steps | int * step_percent | int }}
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ controlled_entity.startswith('light.') }}"
+        sequence:
+          - condition: template
+            value_template: "{{ change > 0 or is_state(controlled_entity, 'on') }}"
+          - action: light.turn_on
+            target:
+              entity_id: "{{ controlled_entity }}"
+            data:
+              brightness_step_pct: "{{ [[change, -100] | max, 100] | min }}"
+      - conditions:
+          - condition: template
+            value_template: "{{ controlled_entity.startswith('media_player.') }}"
+        sequence:
+          - variables:
+              current_volume: "{{ state_attr(controlled_entity, 'volume_level') }}"
+          - condition: template
+            value_template: "{{ current_volume is number }}"
+          - action: media_player.volume_set
+            target:
+              entity_id: "{{ controlled_entity }}"
+            data:
+              volume_level: "{{ [[current_volume + change / 100, 0] | max, 1] | min }}"

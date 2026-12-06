@@ -13,7 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .api import AwtrixApiError
 from .const import DOMAIN, clock_styles
 from .coordinator import AwtrixCoordinator
-from .entity import AwtrixEntity
+from .entity import AwtrixEntity, sync_entity_support
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,15 +39,15 @@ async def async_setup_entry(
     store = hass.data[DOMAIN][entry.entry_id]
     coordinator: AwtrixCoordinator = store["coordinator"]
     uid = entry.data.get("uid", entry.entry_id)
-    async_add_entities(
-        [
-            AwtrixBrightnessModeSelect(coordinator, uid),
-            AwtrixClockStyleSelect(coordinator, uid),
-            AwtrixActiveAppSelect(coordinator, uid, store["pushed_apps"].apps),
-            AwtrixOverlaySelect(coordinator, uid),
-            AwtrixTransitionEffectSelect(coordinator, uid),
-        ]
-    )
+    entities = [
+        AwtrixClockStyleSelect(coordinator, uid),
+        AwtrixActiveAppSelect(coordinator, uid, store["pushed_apps"].apps),
+        AwtrixOverlaySelect(coordinator, uid),
+        AwtrixTransitionEffectSelect(coordinator, uid),
+    ]
+    if sync_entity_support(hass, "select", f"{uid}_brightness_mode", coordinator.supports_auto_brightness):
+        entities.append(AwtrixBrightnessModeSelect(coordinator, uid))
+    async_add_entities(entities)
 
 
 class AwtrixBrightnessModeSelect(AwtrixEntity, SelectEntity):

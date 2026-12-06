@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .api import AwtrixApiError
 from .const import DOMAIN
 from .coordinator import AwtrixCoordinator
-from .entity import AwtrixEntity
+from .entity import AwtrixEntity, sync_entity_support
 from .night_mode import NightMode
 from .pushed_apps import PushedApps
 
@@ -34,6 +34,18 @@ async def async_setup_entry(
         [
             AwtrixRotationSwitch(coordinator, uid),
             AwtrixNightModeSwitch(coordinator, uid, night_mode),
+            *(
+                AwtrixDisplaySettingSwitch(coordinator, uid, key, setting)
+                for key, setting in (
+                    ("calendar_animation", "calendarAnimation"),
+                    ("big_clock_seconds", "timeShowSeconds"),
+                    ("enlarge_apps", "enlargeApps"),
+                )
+                if sync_entity_support(
+                    hass, "switch", f"{uid}_{key}",
+                    coordinator.is_tc002 and isinstance(coordinator.settings.get(setting), bool),
+                )
+            ),
             *(
                 AwtrixAppSwitch(coordinator, uid, apps, app_id)
                 for app_id in apps.apps
@@ -66,35 +78,40 @@ class AwtrixAppSwitch(AwtrixEntity, SwitchEntity):
         await self._apps.async_set_visible(self.unique_id, False)
 
 
-class AwtrixRotationSwitch(AwtrixEntity, SwitchEntity):
+class AwtrixDisplaySettingSwitch(AwtrixEntity, SwitchEntity):
+    """Toggle a boolean setting on the display."""
+
+    def __init__(self, coordinator, uid, key, setting):
+        super().__init__(coordinator, uid)
+        self._attr_unique_id = f"{uid}_{key}"
+        self._attr_translation_key = key
+        self._setting = setting
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.coordinator.settings.get(self._setting)
+
+    async def async_turn_on(self, **kwargs) -> None:
+        await self._set_value(True)
+
+    async def async_turn_off(self, **kwargs) -> None:
+        await self._set_value(False)
+
+    async def _set_value(self, value: bool) -> None:
+        try:
+            await self.coordinator.apply_settings({self._setting: value})
+        except AwtrixApiError as err:
+            raise HomeAssistantError(f"AWTRIX NG: {err}") from err
+
+
+class AwtrixRotationSwitch(AwtrixDisplaySettingSwitch):
     """Whether the apps rotate by themselves (autoTransition)."""
 
-    _attr_translation_key = "app_rotation"
     _attr_icon = "mdi:swap-horizontal-circle"
 
     def __init__(self, coordinator: AwtrixCoordinator, uid: str) -> None:
-        """Initialize."""
-        super().__init__(coordinator, uid)
-        self._attr_unique_id = f"{uid}_rotation"
-
-    @property
-    def is_on(self) -> bool:
-        """autoTransition setting."""
-        return bool(self.coordinator.settings.get("autoTransition"))
-
-    async def async_turn_on(self, **kwargs) -> None:
-        """Let the apps rotate."""
-        try:
-            await self.coordinator.apply_settings({"autoTransition": True})
-        except AwtrixApiError as err:
-            raise HomeAssistantError(f"AWTRIX NG: {err}") from err
-
-    async def async_turn_off(self, **kwargs) -> None:
-        """Stop the rotation on the current app."""
-        try:
-            await self.coordinator.apply_settings({"autoTransition": False})
-        except AwtrixApiError as err:
-            raise HomeAssistantError(f"AWTRIX NG: {err}") from err
+        super().__init__(coordinator, uid, "rotation", "autoTransition")
+        self._attr_translation_key = "app_rotation"
 
 
 class AwtrixNightModeSwitch(AwtrixEntity, SwitchEntity):

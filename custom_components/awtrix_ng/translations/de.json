@@ -50,13 +50,38 @@
       "already_configured": "Diese Uhr ist bereits eingerichtet."
     }
   },
+  "exceptions": {
+    "assist_not_ready": {
+      "message": "Wähle Home Assistant in den AWTRIX-Spracheinstellungen, warte bis Assist bereit ist und prüfe die MQTT-Verbindung der Uhr."
+    },
+    "radio_station_missing": {
+      "message": "Wähle einen auf der Uhr gespeicherten Sender. Sender kannst du in den Integrationsoptionen oder im AWTRIX-Webinterface hinzufügen."
+    }
+  },
   "entity": {
+    "event": {
+      "knob_turn": {
+        "name": "Drehknopf drehen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "clockwise": "Im Uhrzeigersinn",
+              "counterclockwise": "Gegen den Uhrzeigersinn"
+            }
+          }
+        }
+      }
+    },
+    "media_player": {
+      "radio": { "name": "Internetradio" }
+    },
     "camera": {
       "screen": {
         "name": "Display-Vorschau"
       }
     },
     "button": {
+      "assist": { "name": "Assist starten" },
       "next_app": {
         "name": "Nächste App"
       },
@@ -77,6 +102,9 @@
       }
     },
     "switch": {
+      "calendar_animation": { "name": "Kalenderanimation" },
+      "big_clock_seconds": { "name": "Sekunden bei großer Uhr" },
+      "enlarge_apps": { "name": "Apps vergrößern" },
       "night_mode": {
         "name": "Nachtmodus"
       },
@@ -102,6 +130,9 @@
       }
     },
     "number": {
+      "radio_volume": { "name": "Radiolautstärke" },
+      "app_volume": { "name": "App-Lautstärke" },
+      "alert_volume": { "name": "Meldungslautstärke" },
       "brightness": {
         "name": "Helligkeit"
       },
@@ -154,6 +185,21 @@
       }
     },
     "sensor": {
+      "assist_status": {
+        "name": "Assist-Status",
+        "state": {
+          "off": "Aus",
+          "other_assistant": "Anderer Assistent",
+          "offline": "Nicht verbunden",
+          "connecting": "Verbindet",
+          "ready": "Bereit",
+          "starting": "Startet",
+          "listening": "Hört zu",
+          "processing": "Verarbeitet",
+          "speaking": "Spricht",
+          "error": "Fehler"
+        }
+      },
       "temperature": {
         "name": "Temperatur"
       },
@@ -219,6 +265,8 @@
       }
     },
     "binary_sensor": {
+      "usb_power": { "name": "USB-Strom" },
+      "low_battery": { "name": "Akkuwarnung" },
       "physical_button_left": {
         "name": "Taste links"
       },
@@ -227,10 +275,20 @@
       },
       "physical_button_right": {
         "name": "Taste rechts"
+      },
+      "physical_button_knob": {
+        "name": "Drehknopf gedrückt"
       }
     }
   },
   "selector": {
+    "night_clock_date_mode": {
+      "options": {
+        "hide": "Ausblenden",
+        "keep": "Tagesfarben beibehalten",
+        "custom": "Eigene Farbe"
+      }
+    },
     "night_color_mode": {
       "options": {
         "keep": "Keine Farbänderung",
@@ -287,8 +345,41 @@
           "remove_app": "App löschen",
           "night_mode": "Nachtmodus",
           "quiet_hours": "Ruhezeiten",
-          "mqtt_buttons": "Physische Tasten (MQTT)"
+          "mqtt_buttons": "Physische Tasten (MQTT)",
+          "radio_stations": "Radiosender"
         }
+      },
+      "radio_stations": {
+        "title": "Radiosender",
+        "description": "Verwalte die auf der Uhr gespeicherte Liste. Du kannst bis zu 32 Sender speichern.",
+        "menu_options": {
+          "add_radio_station": "Sender hinzufügen",
+          "edit_radio_station": "Sender bearbeiten",
+          "remove_radio_station": "Sender entfernen"
+        }
+      },
+      "add_radio_station": {
+        "title": "Radiosender hinzufügen",
+        "data": {
+          "name": "Sendername",
+          "url": "Stream-URL"
+        }
+      },
+      "edit_radio_station": {
+        "title": "Sender zum Bearbeiten auswählen",
+        "data": { "station": "Radiosender" }
+      },
+      "edit_radio_station_details": {
+        "title": "Radiosender bearbeiten",
+        "data": {
+          "name": "Sendername",
+          "url": "Stream-URL"
+        }
+      },
+      "remove_radio_station": {
+        "title": "Radiosender entfernen",
+        "description": "Beim Bestätigen wird der ausgewählte Sender von der Uhr entfernt.",
+        "data": { "station": "Radiosender" }
       },
       "quiet_hours": {
         "title": "Ruhezeiten",
@@ -316,6 +407,8 @@
           "rotation": "App-Rotation",
           "show_time": "Zur Uhrzeit wechseln",
           "clock_style": "Uhrstil",
+          "clock_date_mode": "Datum und Wochentag (Große Uhr)",
+          "clock_date_color": "Eigene Farbe für Datum und Wochentag",
           "weekday_bar": "Wochentagsleiste der Uhrzeit",
           "color_mode": "Farbe anwenden auf",
           "color": "Farbe für den Nachtmodus",
@@ -405,7 +498,16 @@
         }
       }
     },
+    "abort": {
+      "radio_unavailable": "Die Senderliste konnte nicht geladen werden. Prüfe die Verbindung zur Uhr.",
+      "radio_stations_changed": "Die Senderliste wurde geändert, während das Formular offen war. Öffne „Radiosender“ erneut, um die aktuelle Liste zu sehen.",
+      "radio_save_failed": "Die Uhr konnte die Änderung nicht bestätigen. Prüfe die Liste unter „Radiosender“, bevor du es erneut versuchst.",
+      "radio_stations_not_persisted": "Die Uhr hat die Änderung übernommen, konnte sie aber nicht dauerhaft speichern."
+    },
     "error": {
+      "radio_invalid_name": "Gib einen Sendernamen mit höchstens 24 UTF-8-Bytes ein.",
+      "radio_duplicate_name": "Ein Sender mit diesem Namen ist bereits gespeichert.",
+      "radio_invalid_url": "Gib eine HTTP- oder HTTPS-Stream-URL mit höchstens 255 Bytes ein.",
       "name_required": "Gib einen Namen ein.",
       "duplicate_name": "Eine App mit diesem Namen gibt es bereits.",
       "content_required": "Gib mindestens einen Text, ein Icon oder einen Sensor an.",

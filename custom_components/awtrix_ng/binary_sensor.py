@@ -2,45 +2,66 @@
 
 import logging
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.core import callback
-from homeassistant.exceptions import PlatformNotReady
-from homeassistant.helpers.importlib import async_import_module
 
-from .api import AwtrixApiError
 from .const import CONF_MQTT_BUTTONS, DOMAIN
-from .entity import AwtrixEntity
+from .entity import AwtrixEntity, sync_entity_support
+from .mqtt_helpers import async_mqtt_connection
 
 _LOGGER = logging.getLogger(__name__)
 _BUTTONS = ("left", "select", "right")
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    """Expose the three buttons when MQTT support is enabled for this clock."""
+    """Expose the physical buttons when MQTT support is enabled."""
     settings = entry.options.get(CONF_MQTT_BUTTONS, {})
-    if not settings.get("enabled"):
-        return
-    if not hass.config_entries.async_has_entries("mqtt", include_disabled=False):
-        _LOGGER.warning("MQTT is not configured; AWTRIX physical buttons were not loaded")
-        return
-    mqtt = await async_import_module(hass, "homeassistant.components.mqtt")
-    if not await mqtt.async_wait_for_mqtt_client(hass):
-        _LOGGER.warning("MQTT is unavailable; AWTRIX physical buttons were not loaded")
-        return
     uid = entry.data["uid"]
     coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
-    prefix = settings.get("prefix")
-    if not prefix:
-        try:
-            prefix = await coordinator.client.get_mqtt_prefix(entry.data.get("device_uid", uid))
-        except AwtrixApiError as err:
-            raise PlatformNotReady("Could not read the AWTRIX MQTT prefix") from err
-    async_add_entities(
-        [
-            AwtrixPhysicalButton(coordinator, uid, prefix, button, mqtt.async_subscribe)
-            for button in _BUTTONS
-        ]
+    connection = None
+    if settings.get("enabled"):
+        connection = await async_mqtt_connection(hass, entry, coordinator)
+        if connection is None:
+            _LOGGER.warning("MQTT is not configured; AWTRIX physical buttons were not loaded")
+    entities = [
+        AwtrixStatusBinarySensor(coordinator, uid, key, field, device_class)
+        for key, field, device_class in (
+            ("usb_power", "usbPower", BinarySensorDeviceClass.PLUG),
+            ("low_battery", "lowBattery", BinarySensorDeviceClass.BATTERY),
+        )
+        if sync_entity_support(
+            hass, "binary_sensor", f"{uid}_{key}",
+            isinstance(coordinator.device.get(field), bool),
+        )
+    ]
+    has_knob = sync_entity_support(
+        hass, "binary_sensor", f"{uid}_physical_button_knob",
+        coordinator.is_tc002 and connection is not None,
     )
+    if connection is not None:
+        mqtt, prefix = connection
+        buttons = (*_BUTTONS, "knob") if has_knob else _BUTTONS
+        entities.extend(
+            AwtrixPhysicalButton(coordinator, uid, prefix, button, mqtt.async_subscribe)
+            for button in buttons
+        )
+    async_add_entities(entities)
+
+
+class AwtrixStatusBinarySensor(AwtrixEntity, BinarySensorEntity):
+    """Report a boolean status from the clock."""
+
+    def __init__(self, coordinator, uid, key, field, device_class):
+        super().__init__(coordinator, uid)
+        self._attr_unique_id = f"{uid}_{key}"
+        self._attr_translation_key = key
+        self._attr_device_class = device_class
+        self._field = field
+
+    @property
+    def is_on(self) -> bool | None:
+        value = self.coordinator.device.get(self._field)
+        return value if isinstance(value, bool) else None
 
 
 class AwtrixPhysicalButton(AwtrixEntity, BinarySensorEntity):

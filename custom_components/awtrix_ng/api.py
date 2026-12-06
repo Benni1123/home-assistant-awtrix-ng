@@ -113,6 +113,31 @@ class AwtrixApiClient:
         """GET /api/v1/capabilities - effects, transitions, overlays ..."""
         return await self._request("GET", "/api/v1/capabilities")
 
+    async def get_audio(self) -> dict:
+        """Read playback state and the saved radio stations."""
+        return await self._request("GET", "/api/v1/audio")
+
+    async def get_radio_stations(self) -> list[dict]:
+        """Read the current station list before editing it."""
+        response = await self._request("GET", "/api/v1/audio/stations")
+        return response["stations"]
+
+    async def set_radio_stations(self, stations: list[dict]) -> None:
+        """Replace the station list stored by the clock."""
+        await self._request("PUT", "/api/v1/audio/stations", {"stations": stations})
+
+    async def get_voice(self) -> dict:
+        """Read the selected assistant and its connection state."""
+        return await self._request("GET", "/api/v1/voice")
+
+    async def play_radio(self, station: str) -> None:
+        """Play a saved radio station."""
+        await self._request("POST", "/api/v1/audio/play", {"station": station})
+
+    async def stop_radio(self) -> None:
+        """Stop the radio without stopping other audio."""
+        await self._request("POST", "/api/v1/audio/stop", {"group": "radio"})
+
     # -- writes --------------------------------------------------------
 
     async def patch_settings(self, patch: dict) -> dict:
